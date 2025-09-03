@@ -1,0 +1,51 @@
+{
+  "name": "Messages MCP Server",
+  "version": "1.0.0",
+  "description": "Access macOS Messages app for SMS and iMessage retrieval, including MFA code extraction",
+  "author": "Claude Code",
+  "homepage": "https://github.com/your-username/messages-mcp-server",
+  "license": "MIT",
+  "keywords": ["messages", "sms", "imessage", "mfa", "macos"],
+  "mcp": {
+    "name": "messages",
+    "description": "macOS Messages app integration for SMS/iMessage access",
+    "command": "node",
+    "args": ["index.js"],
+    "env": {},
+    "capabilities": {
+      "tools": [
+        {
+          "name": "get_recent_messages",
+          "description": "Retrieve recent messages from Messages app"
+        },
+        {
+          "name": "find_mfa_codes", 
+          "description": "Find MFA/verification codes in messages"
+        },
+        {
+          "name": "send_test_message",
+          "description": "Send test messages (experimental)"
+        }
+      ]
+    }
+  },
+  "requirements": {
+    "os": ["darwin"],
+    "node": ">=18.0.0"
+  },
+  "permissions": {
+    "required": [
+      "automation.messages",
+      "automation.terminal"
+    ],
+    "optional": [
+      "contacts.read"
+    ]
+  },
+  "setup_instructions": [
+    "This extension requires macOS with Messages app installed",
+    "Grant automation permissions: System Settings > Privacy & Security > Automation",
+    "Allow Terminal (or Claude) to control Messages app",
+    "The extension will work with both SMS and iMessage conversations"
+  ]
+}

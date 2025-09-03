@@ -1,0 +1,20 @@
+{
+  "name": "messages-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for macOS Messages app - SMS and iMessage access",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["mcp", "messages", "sms", "imessage", "macos"],
+  "author": "Claude Code",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
