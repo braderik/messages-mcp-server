@@ -353,24 +353,18 @@ class MessagesServer {
                             if i > 50 then exit repeat
                             try
                                 set currentChat to chat i
-                                set chatMessages to messages of currentChat
-
-                                repeat with msg in chatMessages
+                                set recentMessages to (messages of currentChat whose date received > timeThreshold)
+                                repeat with msg in recentMessages
                                     try
-                                        set msgDate to date received of msg
-                                        if msgDate > timeThreshold then
-                                            set msgText to text of msg
-
-                                            if msgText contains "IOSREMINDER" then
-                                                try
-                                                    set isFromMe to (is from me of msg)
-                                                    if isFromMe then
-                                                        set reminderMessages to reminderMessages & {msgText & "|||" & (msgDate as string)}
-                                                    end if
-                                                on error
-                                                    set reminderMessages to reminderMessages & {msgText & "|||" & (msgDate as string)}
-                                                end try
-                                            end if
+                                        set msgText to text of msg
+                                        if msgText contains "IOSREMINDER" then
+                                            try
+                                                if (is from me of msg) then
+                                                    set reminderMessages to reminderMessages & {msgText & "|||" & ((date received of msg) as string)}
+                                                end if
+                                            on error
+                                                set reminderMessages to reminderMessages & {msgText & "|||" & ((date received of msg) as string)}
+                                            end try
                                         end if
                                     end try
                                 end repeat
@@ -388,17 +382,11 @@ class MessagesServer {
                 end tell
             `;
 
-            const tempScript = join(tmpdir(), 'get_reminder_messages.applescript');
-            writeFileSync(tempScript, getMessagesScript);
-
-            const result = execSync('osascript "' + tempScript + '"', {
+            const result = execSync('osascript', {
+                input: getMessagesScript,
                 encoding: 'utf8',
                 timeout: 30000
             });
-
-            if (existsSync(tempScript)) {
-                unlinkSync(tempScript);
-            }
 
             const messageEntries = result.trim().split('\n---\n').filter(msg => msg.length > 0);
 
@@ -427,24 +415,19 @@ class MessagesServer {
                     if (!reminderText) continue;
 
                     const escapedText = reminderText.replace(/"/g, '\\"');
+                    const escapedList = reminderList.replace(/"/g, '\\"');
                     const createReminderScript = 'tell application "Reminders"\n' +
-                        '    tell list "' + reminderList + '"\n' +
+                        '    tell list "' + escapedList + '"\n' +
                         '        make new reminder with properties {name:"' + escapedText + '"}\n' +
                         '    end tell\n' +
                         'end tell\n' +
                         'return "OK"';
 
-                    const reminderTempScript = join(tmpdir(), 'create_reminder.applescript');
-                    writeFileSync(reminderTempScript, createReminderScript);
-
-                    execSync('osascript "' + reminderTempScript + '"', {
+                    execSync('osascript', {
+                        input: createReminderScript,
                         encoding: 'utf8',
                         timeout: 10000
                     });
-
-                    if (existsSync(reminderTempScript)) {
-                        unlinkSync(reminderTempScript);
-                    }
 
                     createdReminders.push({
                         text: reminderText,
